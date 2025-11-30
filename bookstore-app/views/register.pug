@@ -1,0 +1,42 @@
+extends layout 
+
+block content
+  div.register-container
+    div.register-left
+      div.register-content
+        h1.register-title Register
+        
+        // Show validation errors (if any)
+        if errors && errors.length
+          div.register-errors
+            each error in errors 
+              p.register-error= error.msg
+
+        form.register-form(method="POST", action="/register", enctype="multipart/form-data")
+          input(type="hidden", name="_csrf", value=csrfToken)
+          
+          div.form-group
+            label.form-label Name: *
+            input.form-control(name="name", type="text", required)
+
+          div.form-group
+            label.form-label Email: *
+            input.form-control(name="email", type="email", required)
+    
+          div.form-group
+            label.form-label Password: *
+            input.form-control(name="password", type="password", required)
+
+          div.form-group
+            label.form-label Confirm Password: *
+            input.form-control(name="confirm_password", type="password", required)
+        
+          div.form-group
+            label.form-label Profile Picture (JPG, PNG, or WEBP - Max 2MB) - Optional:
+            input.form-control(type="file", name="profilePicture", accept="image/jpeg,image/jpg,image/png,image/webp")
+          
+          button.btn.btn-primary(type="submit") Submit
+    
+    div.register-right
+      img.register-image(src="/images/add-book-image.jpeg", alt="Register Image", onerror="this.style.display='none'; this.nextElementSibling.style.display='block';")
+      div.register-image-placeholder(style="display: none;") Image Placeholder

@@ -1,0 +1,65 @@
+extends layout
+
+block content
+  div.create-trade-container
+    div.create-trade-content
+      h1.create-trade-title Request Trade
+
+      if errors && errors.length > 0
+        div.create-trade-errors
+          each error in errors
+            p.create-trade-error #{error.msg}
+
+      if book
+        // Book you want
+        div.create-trade-book-card
+          h2.create-trade-book-heading Book You Want
+          
+          div.create-trade-book-info
+            if book.coverImagePath
+              div.create-trade-book-image-wrapper
+                img.create-trade-book-image(src=book.coverImagePath, alt=book.title)
+            else
+              div.create-trade-book-image-wrapper.create-trade-book-placeholder
+                span No Cover Image
+            
+            div.create-trade-book-details
+              h3.create-trade-book-title #{book.title}
+              p.create-trade-book-author Author: #{book.author}
+              
+              div.create-trade-book-meta
+                if book.user && book.user.name
+                  div.create-trade-book-meta-item
+                    span.create-trade-book-meta-label Owner:
+                    a.create-trade-book-meta-link(href="/users/profile/" + book.user._id) #{book.user.name}
+                
+                if book.status
+                  div.create-trade-book-meta-item
+                    span.create-trade-book-meta-label Status:
+                    span.create-trade-book-status(class="status-" + book.status.toLowerCase())= book.status
+
+        form.create-trade-form(method="POST", action="/trades")
+          input(type="hidden", name="_csrf", value=csrfToken)
+          input(type="hidden", name="bookId", value=book._id)
+          
+          div.create-trade-form-group
+            label.create-trade-form-label(for="requesterBookId") Select a book to trade: *
+            if requesterBooks && requesterBooks.length > 0
+              select.create-trade-form-select(name="requesterBookId", id="requesterBookId", required)
+                option(value="") -- Select a book --
+                each requesterBook in requesterBooks
+                  option(value=requesterBook._id) #{requesterBook.title} by #{requesterBook.author}
+            else
+              p.create-trade-no-books You don't have any available books to trade. 
+                a(href="/books/new") Add a book first.
+          
+          p.create-trade-confirmation Are you sure you want to request this trade?
+          
+          div.create-trade-actions
+            if requesterBooks && requesterBooks.length > 0
+              button.create-trade-btn.create-trade-btn-primary(type="submit") Request Trade
+            a.create-trade-btn.create-trade-btn-cancel(href="/books/" + book._id) Cancel
+      else
+        div.create-trade-error-message
+          p Book not found.
+

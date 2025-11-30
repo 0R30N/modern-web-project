@@ -1,0 +1,72 @@
+extends layout
+
+block content
+  div.edit-book-container
+    div.edit-book-left
+      div.edit-book-content
+        h1.edit-book-title Edit Book
+
+        // Show validation errors (if any)
+        if errors && errors.length
+          div.edit-book-errors
+            each e in errors
+              p.edit-book-error= e.msg
+
+        form.edit-book-form(method="POST", action="/books/" + book._id + "/edit", enctype="multipart/form-data")
+          input(type="hidden", name="_csrf", value=csrfToken)
+
+          div.form-group
+            label.form-label Title: *
+            input.form-control(type="text", name="title", required, value=book.title)
+
+          div.form-group
+            label.form-label Author: *
+            input.form-control(type="text", name="author", required, value=book.author)
+
+          div.form-group
+            label.form-label Genre (select all that apply):
+            div.genre-checkboxes
+              - var genres = ["Fiction", "Non-Fiction", "Mystery", "Thriller", "Romance", "Science Fiction", "Fantasy", "Horror", "Historical Fiction", "Biography", "Autobiography", "Memoir", "Self-Help", "Business", "History", "Science", "Philosophy", "Religion", "Poetry", "Drama", "Comedy", "Young Adult", "Children's", "Graphic Novel", "Manga", "Cookbook", "Travel", "Art", "Music", "Sports", "Health & Fitness", "Education", "Reference", "Other"]
+              - var selectedGenres = (book.genre && Array.isArray(book.genre)) ? book.genre : (book.genre ? [book.genre] : [])
+              each genreOption in genres
+                div.genre-checkbox-item
+                  input(type="checkbox", name="genre", id="genre-" + genreOption, value=genreOption, checked=(selectedGenres.indexOf(genreOption) !== -1))
+                  label(for="genre-" + genreOption)= genreOption
+
+          div.form-group-inline
+            div.form-group
+              label.form-label Language:
+              input.form-control(type="text", name="language", value=(book.bookLanguage || ''))
+
+            div.form-group
+              label.form-label Condition: *
+              select.form-control(name="condition", required)
+                option(value="new", selected=(book.condition === 'new')) New
+                option(value="like-new", selected=(book.condition === 'like-new')) Like New
+                option(value="good", selected=(book.condition === 'good' || !book.condition)) Good
+                option(value="fair", selected=(book.condition === 'fair')) Fair
+
+          div.form-group
+            label.form-label Description:
+            textarea.form-control(name="description", rows="4", maxlength="1000")= (book.description || '')
+
+          div.form-group
+            label.form-label Cover Image (JPG, PNG, or WEBP - Max 2MB):
+            input.form-control(type="file", name="coverImage", accept="image/jpeg,image/jpg,image/png,image/webp")
+            if book.coverImagePath
+              p.form-hint Current: 
+                a(href=book.coverImagePath, target="_blank") View Current Image
+
+          div.form-group
+            label.form-label City:
+            input.form-control(type="text", name="city", value=(book.city || ''))
+
+          div.form-group
+            label.form-label Postal Code:
+            input.form-control(type="text", name="postalCode", value=(book.postalCode || ''))
+
+          button.btn.btn-primary(type="submit") Update Book
+    
+    div.edit-book-right
+      img.edit-book-image(src="/images/add-book-image.jpeg", alt="Edit Book Image", onerror="this.style.display='none'; this.nextElementSibling.style.display='block';")
+      div.edit-book-image-placeholder(style="display: none;") Image Placeholder

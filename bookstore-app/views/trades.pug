@@ -1,0 +1,78 @@
+extends layout
+
+block content
+  div.trades-container
+    h1.trades-title My Trades
+
+    //- Filter navigation
+    div.trades-filters
+      a.trades-filter-btn(href="/trades/my-requests", class=(filter === 'my-requests' ? 'active' : '')) My Requests
+      a.trades-filter-btn(href="/trades/for-my-books", class=(filter === 'for-my-books' ? 'active' : '')) For My Books
+
+    if trades && trades.length > 0
+      div.trades-list
+        each trade in trades
+          div.trade-card
+            div.trade-card-header
+              h3.trade-card-title
+                a(href="/trades/" + trade._id) Trade Request
+              span.trade-status(class="trade-status-" + trade.status.toLowerCase())= trade.status.toUpperCase()
+            
+            div.trade-card-body
+              if trade.book
+                div.trade-info
+                  span.trade-info-label Book Requested
+                  span.trade-info-value
+                    a(href="/books/" + trade.book._id) #{trade.book.title}
+                    |  by #{trade.book.author}
+              else
+                div.trade-info
+                  span.trade-info-label Book Requested
+                  span.trade-info-value (Book no longer available)
+              
+              if trade.requesterBook
+                div.trade-info
+                  span.trade-info-label Book Offered
+                  span.trade-info-value
+                    a(href="/books/" + trade.requesterBook._id) #{trade.requesterBook.title}
+                    |  by #{trade.requesterBook.author}
+              else
+                div.trade-info
+                  span.trade-info-label Book Offered
+                  span.trade-info-value (Book no longer available)
+              
+              if trade.requester
+                div.trade-info
+                  span.trade-info-label Requester
+                  span.trade-info-value
+                    a(href="/users/profile/" + trade.requester._id) #{trade.requester.name}
+              else
+                div.trade-info
+                  span.trade-info-label Requester
+                  span.trade-info-value (User no longer available)
+              
+              if trade.responder
+                div.trade-info
+                  span.trade-info-label Book Owner
+                  span.trade-info-value
+                    a(href="/users/profile/" + trade.responder._id) #{trade.responder.name}
+              else
+                div.trade-info
+                  span.trade-info-label Book Owner
+                  span.trade-info-value (User no longer available)
+              
+              if trade.trackingNumber
+                div.trade-info
+                  span.trade-info-label Tracking
+                  span.trade-info-value #{trade.trackingNumber} (#{trade.carrier})
+              
+              div.trade-info
+                span.trade-info-label Requested
+                span.trade-info-value #{new Date(trade.requestedAt).toLocaleDateString()}
+            
+            div.trade-card-footer
+              a.trade-view-btn(href="/trades/" + trade._id) View Details
+    else
+      div.trades-empty
+        p.trades-empty-text No trades found.
+

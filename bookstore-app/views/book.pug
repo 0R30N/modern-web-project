@@ -1,0 +1,99 @@
+extends layout
+
+block content
+  div.book-detail-container
+    div.book-detail-content
+      // Book Header Section
+      div.book-detail-header
+        div.book-detail-image-section
+          if book.coverImagePath
+            img.book-detail-image(src=book.coverImagePath, alt=book.title)
+          else
+            div.book-detail-image-placeholder No Image Available
+        
+        div.book-detail-info
+          h1.book-detail-title= book.title
+          h2.book-detail-author Written by #{book.author}
+  
+          if book.user && book.user.name
+            div.book-detail-owner
+              span.book-detail-label Owner:
+              a.book-detail-owner-link(href="/users/profile/" + book.user._id) #{book.user.name}
+          
+          if book.status
+            div.book-detail-status-wrapper
+              span.book-detail-label Status:
+              span.book-status-badge(class="book-status-" + book.status)= book.status.charAt(0).toUpperCase() + book.status.slice(1)
+
+      // Book Details Section
+      div.book-detail-section
+        h3.book-detail-section-title Book Details
+        div.book-detail-grid
+          if book.genre && book.genre.length > 0
+            div.book-detail-item
+              span.book-detail-label Genre:
+              span.book-detail-value
+                - var genreArray = Array.isArray(book.genre) ? book.genre : [book.genre]
+                each genre, index in genreArray
+                  = genre
+                  if index < genreArray.length - 1
+                    | , 
+          
+          if book.bookLanguage
+            div.book-detail-item
+              span.book-detail-label Language:
+              span.book-detail-value= book.bookLanguage
+          
+          if book.condition
+            div.book-detail-item
+              span.book-detail-label Condition:
+              span.book-detail-value= book.condition.charAt(0).toUpperCase() + book.condition.slice(1)
+          
+          if book.city
+            div.book-detail-item
+              span.book-detail-label Location:
+              span.book-detail-value
+                | #{book.city}
+                if book.postalCode
+                  |  #{book.postalCode}
+          
+          if book.description
+            div.book-detail-item.book-detail-description
+              span.book-detail-label Description:
+              p.book-detail-description-text= book.description
+
+      // Active Trade Alert
+      if activeTrade
+        div.book-detail-alert
+          p.book-detail-alert-text
+            strong Active Trade: 
+            | This book has a trade request from 
+            a.book-detail-alert-link(href="/users/profile/" + activeTrade.requester._id) #{activeTrade.requester.name}
+            |  (Status: #{activeTrade.status})
+            |  
+            a.book-detail-alert-link(href="/trades/" + activeTrade._id) View Trade Details
+
+      // Action Buttons Section
+      div.book-detail-actions
+        // Owner Actions
+        if user && book.user && book.user._id && user._id.toString() === book.user._id.toString()
+          div.book-detail-owner-actions
+            a.btn.btn-edit(href="/books/" + book._id + "/edit") Edit Book
+            
+            form.book-detail-status-form(method="POST", action="/books/" + book._id + "/status")
+              input(type="hidden", name="_csrf", value=csrfToken)
+              div.book-detail-status-controls
+                label.book-detail-status-label(for="status-select") Status:
+                select#status-select.book-detail-status-select(name="status")
+                  option(value="available", selected=(book.status === 'available')) Available
+                  option(value="reserved", selected=(book.status === 'reserved')) Reserved
+                  option(value="traded", selected=(book.status === 'traded')) Traded
+                button.btn.btn-status(type="submit") Update Status
+            
+            form.book-detail-delete-form(method="POST", action="/books/" + book._id + "/delete")
+              input(type="hidden", name="_csrf", value=csrfToken)
+              button.btn.btn-delete(type="submit") Delete Book
+        
+        // Request Trade Button
+        if user && book.user && book.user._id && user._id.toString() !== book.user._id.toString() && book.status === "available" && !activeTrade
+          a.btn.btn-request-trade(href="/trades/create?bookId=" + book._id) Request Trade

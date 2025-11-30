@@ -1,0 +1,168 @@
+extends layout
+
+block content
+  div.trade-detail-container
+    h1.trade-detail-title Trade Details
+
+    if errors && errors.length > 0
+      div.trade-detail-errors
+        each error in errors
+          p.trade-detail-error #{error.msg}
+
+    if trade
+      div.trade-detail-card
+        //- Books Information Section
+        div.trade-detail-section
+          h2.trade-detail-section-title Books in Trade
+          div.trade-books-wrapper
+            // Book being requested (responder's book)
+            div.trade-book-card
+              h3.trade-book-card-title Book Being Requested
+              div.trade-book-info
+                if trade.book && trade.book.coverImagePath
+                  div.trade-book-image-wrapper
+                    a(href="/books/" + trade.book._id)
+                      img.trade-book-image(src=trade.book.coverImagePath, alt=trade.book.title)
+                else if trade.book
+                  div.trade-book-image-wrapper.trade-book-placeholder
+                    span No Cover
+                div.trade-book-details
+                  if trade.book
+                    h3.trade-book-title
+                      a(href="/books/" + trade.book._id) #{trade.book.title}
+                    p.trade-book-author #{trade.book.author}
+                  else
+                    p (Book no longer available)
+            
+            // Book being offered (requester's book)
+            div.trade-book-card
+              h3.trade-book-card-title Book Being Offered
+              div.trade-book-info
+                if trade.requesterBook && trade.requesterBook.coverImagePath
+                  div.trade-book-image-wrapper
+                    a(href="/books/" + trade.requesterBook._id)
+                      img.trade-book-image(src=trade.requesterBook.coverImagePath, alt=trade.requesterBook.title)
+                else if trade.requesterBook
+                  div.trade-book-image-wrapper.trade-book-placeholder
+                    span No Cover
+                div.trade-book-details
+                  if trade.requesterBook
+                    h3.trade-book-title
+                      a(href="/books/" + trade.requesterBook._id) #{trade.requesterBook.title}
+                    p.trade-book-author #{trade.requesterBook.author}
+                  else
+                    p (Book no longer available)
+
+        //- Trade Information Section
+        div.trade-detail-section
+          h2.trade-detail-section-title Trade Information
+          div.trade-info-grid
+            div.trade-info-item
+              span.trade-info-label Status
+              span.trade-status(class="trade-status-" + trade.status.toLowerCase())= trade.status.toUpperCase()
+            
+            div.trade-info-item
+              span.trade-info-label Requester
+              span.trade-info-value
+                if trade.requester && trade.requester._id
+                  a(href="/users/profile/" + trade.requester._id) #{trade.requester.name}
+                  if trade.requester.email
+                    span.trade-info-email  (#{trade.requester.email})
+                else
+                  span (User no longer available)
+            
+            div.trade-info-item
+              span.trade-info-label Book Owner
+              span.trade-info-value
+                if trade.responder && trade.responder._id
+                  a(href="/users/profile/" + trade.responder._id) #{trade.responder.name}
+                  if trade.responder.email
+                    span.trade-info-email  (#{trade.responder.email})
+                else
+                  span (User no longer available)
+
+        //- Timeline Section
+        div.trade-detail-section
+          h2.trade-detail-section-title Timeline
+          div.trade-timeline
+            div.trade-timeline-item
+              span.trade-timeline-label Requested
+              span.trade-timeline-value #{new Date(trade.requestedAt).toLocaleString()}
+            if trade.acceptedAt
+              div.trade-timeline-item
+                span.trade-timeline-label Accepted
+                span.trade-timeline-value #{new Date(trade.acceptedAt).toLocaleString()}
+            if trade.shippedAt
+              div.trade-timeline-item
+                span.trade-timeline-label Shipped
+                span.trade-timeline-value #{new Date(trade.shippedAt).toLocaleString()}
+            if trade.receivedAt
+              div.trade-timeline-item
+                span.trade-timeline-label Received
+                span.trade-timeline-value #{new Date(trade.receivedAt).toLocaleString()}
+            if trade.canceledAt
+              div.trade-timeline-item
+                span.trade-timeline-label Canceled
+                span.trade-timeline-value #{new Date(trade.canceledAt).toLocaleString()}
+
+        //- Shipping Information Section
+        if trade.trackingNumber
+          div.trade-detail-section
+            h2.trade-detail-section-title Shipping Information
+            div.trade-info-grid
+              div.trade-info-item
+                span.trade-info-label Tracking Number
+                span.trade-info-value #{trade.trackingNumber}
+              div.trade-info-item
+                span.trade-info-label Carrier
+                span.trade-info-value #{trade.carrier}
+
+        //- Action Buttons Section
+        if user && trade.requester && trade.requester._id && trade.responder && trade.responder._id
+          - var isRequester = user._id.toString() === trade.requester._id.toString()
+          - var isResponder = user._id.toString() === trade.responder._id.toString()
+          - var hasActions = (trade.status === 'requested' && isResponder) || (trade.status === 'accepted' && isResponder) || (trade.status === 'shipped' && isRequester) || ((trade.status === 'requested' || trade.status === 'accepted') && isResponder)
+
+          if hasActions
+            div.trade-detail-actions
+              if trade.status === 'requested' && isResponder
+                // Responder can accept or cancel
+                form.trade-action-form(method="POST", action="/trades/" + trade._id + "/accept")
+                  input(type="hidden", name="_csrf", value=csrfToken)
+                  button.trade-action-btn.trade-action-btn-accept(type="submit") Accept Trade
+                form.trade-action-form(method="POST", action="/trades/" + trade._id + "/cancel")
+                  input(type="hidden", name="_csrf", value=csrfToken)
+                  button.trade-action-btn.trade-action-btn-cancel(type="submit") Cancel Trade
+
+              else if trade.status === 'accepted' && isResponder
+                // Responder can ship - show form with tracking info
+                div.trade-ship-form-wrapper
+                  h3.trade-ship-title Mark as Shipped
+                  form.trade-ship-form(method="POST", action="/trades/" + trade._id + "/ship")
+                    input(type="hidden", name="_csrf", value=csrfToken)
+                    div.trade-form-group
+                      label.trade-form-label(for="trackingNumber") Tracking Number *
+                      input.trade-form-input(type="text", name="trackingNumber", id="trackingNumber", required)
+                    div.trade-form-group
+                      label.trade-form-label(for="carrier") Carrier *
+                      input.trade-form-input(type="text", name="carrier", id="carrier", required)
+                    button.trade-action-btn.trade-action-btn-ship(type="submit") Mark as Shipped
+
+              else if trade.status === 'shipped' && isRequester
+                // Requester can receive
+                form.trade-action-form(method="POST", action="/trades/" + trade._id + "/receive")
+                  input(type="hidden", name="_csrf", value=csrfToken)
+                  button.trade-action-btn.trade-action-btn-receive(type="submit") Mark as Received
+
+              else if (trade.status === 'requested' || trade.status === 'accepted') && isResponder
+                // Responder can cancel before shipped
+                form.trade-action-form(method="POST", action="/trades/" + trade._id + "/cancel")
+                  input(type="hidden", name="_csrf", value=csrfToken)
+                  button.trade-action-btn.trade-action-btn-cancel(type="submit") Cancel Trade
+
+        div.trade-detail-footer
+          a.trade-back-link(href="/trades") ← Back to Trades
+    else
+      div.trade-not-found
+        p.trade-not-found-text Trade not found.
+

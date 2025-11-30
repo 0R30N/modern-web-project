@@ -1,0 +1,72 @@
+extends layout
+
+block content
+  div.add-book-container
+    div.add-book-left
+      div.add-book-content
+        h1.add-book-title Add Book
+        
+        // Show validation errors (if any)
+        if errors && errors.length
+          div.add-book-errors
+            each e in errors
+              p.add-book-error= e.msg
+
+        // Preserve previously entered values with `form?.field`
+        form.add-book-form(method="POST", action="/books", enctype="multipart/form-data")
+          input(type="hidden", name="_csrf", value=csrfToken)
+          
+          div.form-group
+            label.form-label Title: *
+            input.form-control(type="text", name="title", required, value=(form && form.title ? form.title : ''))
+
+          div.form-group
+            label.form-label Author: *
+            input.form-control(type="text", name="author", required, value=(form && form.author ? form.author : ''))
+
+          div.form-group
+            label.form-label Genre (select all that apply):
+            div.genre-checkboxes
+              - var genres = ["Fiction", "Non-Fiction", "Mystery", "Thriller", "Romance", "Science Fiction", "Fantasy", "Horror", "Historical Fiction", "Biography", "Autobiography", "Memoir", "Self-Help", "Business", "History", "Science", "Philosophy", "Religion", "Poetry", "Drama", "Comedy", "Young Adult", "Children's", "Graphic Novel", "Manga", "Cookbook", "Travel", "Art", "Music", "Sports", "Health & Fitness", "Education", "Reference", "Other"]
+              - var selectedGenres = (form && form.genre) ? (Array.isArray(form.genre) ? form.genre : [form.genre]) : []
+              each genreOption in genres
+                div.genre-checkbox-item
+                  input(type="checkbox", name="genre", id="genre-" + genreOption, value=genreOption, checked=(selectedGenres.indexOf(genreOption) !== -1))
+                  label(for="genre-" + genreOption)= genreOption
+
+          div.form-group-inline
+            div.form-group
+              label.form-label Language:
+              input.form-control(type="text", name="language", value=(form && form.language ? form.language : ''))
+            
+            div.form-group
+              label.form-label Condition: *
+              select.form-control(name="condition", required)
+                option(value="new", selected=(form && form.condition === 'new')) New
+                option(value="like-new", selected=(form && form.condition === 'like-new')) Like New
+                option(value="good", selected=(form && form.condition === 'good' || !form)) Good
+                option(value="fair", selected=(form && form.condition === 'fair')) Fair
+
+          div.form-group
+            label.form-label Description:
+            textarea.form-control(name="description", rows="4", maxlength="1000")= (form && form.description ? form.description : '')
+
+          div.form-group
+            label.form-label Cover Image (JPG, PNG, or WEBP - Max 2MB):
+            input.form-control(type="file", name="coverImage", accept="image/jpeg,image/jpg,image/png,image/webp")
+            if form && form.coverImagePath
+              p Current: #{form.coverImagePath}
+
+          div.form-group
+            label.form-label City:
+            input.form-control(type="text", name="city", value=(form && form.city ? form.city : ''))
+
+          div.form-group
+            label.form-label Postal Code:
+            input.form-control(type="text", name="postalCode", value=(form && form.postalCode ? form.postalCode : ''))
+
+          button.btn.btn-primary(type="submit") Submit
+    
+    div.add-book-right
+      img.add-book-image(src="/images/add-book-image.jpeg", alt="Add Book Image", onerror="this.style.display='none'; this.nextElementSibling.style.display='block';")
+      div.add-book-image-placeholder(style="display: none;") Image Placeholder

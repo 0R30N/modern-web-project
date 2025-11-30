@@ -1,0 +1,24 @@
+//- Defines doctype
+doctype html
+//- Defines top level html
+html
+  //- Start head
+  head
+    //- Define title and import stylesheet (optional for later)
+    title Bookstore
+    //- Make CSRF token available to JavaScript
+    meta(name="csrf-token", content=csrfToken)
+    //- Import Google Fonts - Poppins
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap", rel="stylesheet")
+    //- Link stylesheet
+    link(rel="stylesheet", href="/css/app.css")
+  //- Block to be overridden when inherited
+  body
+    //- Import jQuery and our client script
+    script(src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js")
+    script(type="text/javascript", src="/js/main.js")
+
+    include partials/navbar
+    block content

@@ -1,0 +1,133 @@
+extends layout
+
+block content
+  div.profile-container
+    //- Display error message if any
+    if query && query.error
+      div.profile-error-message= query.error
+    div.profile-header
+      div.profile-header-content
+        if user.profilePicturePath
+          div.profile-picture-wrapper
+            img.profile-picture(src=user.profilePicturePath, alt=user.name + "'s profile picture")
+        else
+          div.profile-picture-wrapper.profile-picture-placeholder
+            span.profile-picture-initial= user.name.charAt(0).toUpperCase()
+        
+        div.profile-header-info
+          if isOwnProfile
+            h1.profile-title My Profile
+            //- Profile picture upload form (only for own profile)
+            form.profile-picture-form(method="POST", action="/profile/picture", enctype="multipart/form-data", id="profilePictureForm")
+              input(type="hidden", name="_csrf", value=csrfToken)
+              label.profile-picture-upload-label(for="profilePicture")
+                span.profile-picture-upload-text Change Picture
+              input.profile-picture-input(type="file", name="profilePicture", id="profilePicture", accept="image/jpeg,image/jpg,image/png,image/webp")
+              button.profile-picture-submit-btn(type="submit", style="display: none;") Upload
+          else
+            h1.profile-title #{user.name}'s Profile
+
+      div.profile-info-card
+        h2.profile-section-title User Information
+        div.profile-info-grid
+          div.profile-info-item
+            span.profile-info-label Name
+            span.profile-info-value #{user.name}
+          
+          div.profile-info-item
+            span.profile-info-label Email
+            span.profile-info-value #{user.email}
+          
+    if user.city
+      div.profile-info-item
+        span.profile-info-label Location
+        span.profile-info-value
+          | #{user.city}
+          if user.postalCode
+            |  #{user.postalCode}
+          
+    if user.language
+      div.profile-info-item
+        span.profile-info-label Language
+        span.profile-info-value #{user.language}
+
+    div.profile-books-section
+      if isOwnProfile
+        if pagination
+          h2.profile-section-title My Books (#{pagination.totalItems})
+          p.profile-pagination-info Showing #{pagination.skip + 1}-#{Math.min(pagination.skip + pagination.itemsPerPage, pagination.totalItems)} of #{pagination.totalItems} books
+        else
+          h2.profile-section-title My Books (#{books.length})
+      else
+        if pagination
+          h2.profile-section-title #{user.name}'s Books (#{pagination.totalItems})
+          p.profile-pagination-info Showing #{pagination.skip + 1}-#{Math.min(pagination.skip + pagination.itemsPerPage, pagination.totalItems)} of #{pagination.totalItems} books
+        else
+          h2.profile-section-title #{user.name}'s Books (#{books.length})
+      
+      if books && books.length > 0
+        div.profile-books-grid
+          each book in books
+            div.profile-book-card
+              if book.coverImagePath
+                div.profile-book-image
+                  a(href="/books/" + book._id)
+                    img(src=book.coverImagePath, alt=book.title)
+              else
+                div.profile-book-image.profile-book-placeholder
+                  a(href="/books/" + book._id) No Cover
+              
+              div.profile-book-info
+                h3.profile-book-title
+                  a(href="/books/" + book._id) #{book.title}
+                p.profile-book-author Author: #{book.author}
+                
+                if book.genre && book.genre.length > 0
+                  p.profile-book-genre
+                    - var genreArray = Array.isArray(book.genre) ? book.genre : [book.genre]
+                    each genre, index in genreArray
+                      = genre
+                      if index < genreArray.length - 1
+                        | , 
+                
+                div.profile-book-details
+                  if book.bookLanguage
+                    span.profile-book-detail Language: #{book.bookLanguage}
+                  if book.condition
+                    span.profile-book-detail Condition: #{book.condition}
+                  if book.status
+                    span.profile-book-status(class="status-" + book.status.toLowerCase())= book.status
+                  if book.city
+                    span.profile-book-detail Location: #{book.city}
+                    if book.postalCode
+                      |  #{book.postalCode}
+              
+              if isOwnProfile
+                div.profile-book-actions
+                  a.profile-book-btn.profile-book-btn-edit(href="/books/" + book._id + "/edit") Edit
+                  a.profile-book-btn.profile-book-btn-delete.delete-book(href="#", data-id=book._id) Delete
+      else
+        div.profile-empty
+          if isOwnProfile
+            p.profile-empty-text You haven't added any books yet.
+            a.profile-empty-btn(href="/books/new") Add Your First Book
+          else
+            p.profile-empty-text #{user.name} hasn't added any books yet.
+
+    //- Pagination controls
+    if pagination && pagination.totalPages > 1
+      div.profile-pagination
+        if pagination.hasPrev
+          a.profile-pagination-link(href=pagination.firstPageUrl) « First
+          a.profile-pagination-link(href=pagination.prevPageUrl) ‹ Previous
+        
+        each pageUrl in pagination.pageUrls
+          if pageUrl.isCurrent
+            span.profile-pagination-current= pageUrl.page
+          else
+            a.profile-pagination-link(href=pageUrl.url)= pageUrl.page
+        
+        if pagination.hasNext
+          a.profile-pagination-link(href=pagination.nextPageUrl) Next ›
+          a.profile-pagination-link(href=pagination.lastPageUrl) Last »
+

@@ -1,0 +1,36 @@
+extends layout 
+
+block content
+  div.login-container
+    div.login-left
+      div.login-content
+        h1.login-title Welcome back!
+        p.login-subtitle Enter to get unlimited access to data & information.
+        
+        //- Display errors
+        if errors
+          div.login-errors
+            each error in errors
+              p.login-error #{error.msg}
+
+        //- Login form
+        form.login-form(method="POST", action="/login")
+          input(type="hidden", name="_csrf", value=csrfToken)
+          
+          div.form-group
+            label.form-label Email *
+            input.form-input(name="email", type="email", placeholder="Enter your mail address", required)
+    
+          div.form-group
+            label.form-label Password *
+            input.form-input(name="password", type="password", placeholder="Enter password", required)
+          
+          button.login-button(type="submit") Log In
+          
+          div.login-register-link
+            p Don't have an account? 
+              a(href="/register") Register here
+    
+    div.login-right
+      img.login-image(src="/images/login-image.jpeg", alt="Login Image", onerror="this.style.display='none'; this.nextElementSibling.style.display='block';")
+      div.login-image-placeholder(style="display: none;") Image Placeholder

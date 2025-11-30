@@ -1,0 +1,15 @@
+nav.navbar
+    div.navbar-container
+        a.navbar-logo(href="/") BookBridge
+        div.navbar-links
+            a.navbar-link(href="/books/new") Add Book
+            if user
+                a.navbar-link(href="/trades") Trades
+                a.navbar-link(href="/profile") Profile
+                form(method="POST", action="/logout", style="display: inline;")
+                    if csrfToken
+                        input(type="hidden", name="_csrf", value=csrfToken)
+                    button.navbar-button.navbar-button-login(type="submit") Log out
+            else
+                a.navbar-button.navbar-button-login(href="/login") Log in
+                a.navbar-button.navbar-button-signup(href="/register") Sign up

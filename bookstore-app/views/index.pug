@@ -1,0 +1,56 @@
+extends layout
+
+block content
+
+  //- Hero Section
+  section.hero-section
+    div.hero-content
+      h1.hero-title Build your personal library with books that fuel your imagination.
+      p.hero-description Save your favourite reads, discover new titles, track your collection, and share books with others in our community.
+      if !user
+        a.hero-button(href="/register") Sign Up
+    div.hero-image
+      img(src="/images/hero-placeholder.png", alt="Bookstore Hero", onerror="this.style.display='none'; this.nextElementSibling.style.display='block';")
+      div.hero-placeholder(style="display: none;") Book Image Placeholder
+
+  //- Books Section
+  section.books-section#books-section
+    if books && books.length > 0
+      div.book-grid
+        each book in books
+          a.book-card(href="/books/" + book._id)
+            div.book-card-image
+              if book.coverImagePath
+                img(src=book.coverImagePath, alt=book.title)
+              else
+                div.book-placeholder No Cover Image
+            div.book-card-info
+              h3.book-card-title= book.title
+              p.book-card-author Author: #{book.author}
+              if book.genre && book.genre.length > 0
+                p.book-card-genre
+                  - var genreArray = Array.isArray(book.genre) ? book.genre : [book.genre]
+                  each genre, index in genreArray
+                    = genre
+                    if index < genreArray.length - 1
+                      | , 
+              if book.status
+                span.book-card-status(class="status-" + book.status.toLowerCase())= book.status
+    else
+      p.no-books No books found.
+
+  //- Pagination Section
+  if pagination && pagination.totalPages > 1
+    section.pagination-section
+      div.pagination-controls
+        if pagination.hasPrev
+          a.pagination-link(href=pagination.firstPageUrl) « First
+          a.pagination-link(href=pagination.prevPageUrl) ‹ Previous
+        each pageUrl in pagination.pageUrls
+          if pageUrl.isCurrent
+            span.pagination-current= pageUrl.page
+          else
+            a.pagination-link(href=pageUrl.url)= pageUrl.page
+        if pagination.hasNext
+          a.pagination-link(href=pagination.nextPageUrl) Next ›
+          a.pagination-link(href=pagination.lastPageUrl) Last »
